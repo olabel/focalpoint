@@ -1,0 +1,28 @@
+{
+  "name": "Focal Point Projects Limited",
+  "short_name": "Focal Point",
+  "description": "Multidisciplinary EPC contractor delivering civil engineering, structural steel portals, deep foundations, and turnkey construction.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050810",
+  "theme_color": "#14367D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
