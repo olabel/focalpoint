@@ -50,3 +50,16 @@ body,
   scrollbar-width: none;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 14mm 15mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #020617 !important;
+  }
+}
+

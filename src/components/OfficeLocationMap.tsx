@@ -10,7 +10,15 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { AlertTriangle, Building2, Compass, Loader2, MapPin, Phone } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Building2,
+  Compass,
+  Loader2,
+  MapPin,
+  Phone,
+} from 'lucide-react';
 import { COMPANY_META, OfficeLocationSpec } from '../data/siteData';
 
 interface ResolvedOfficePlace {
@@ -19,6 +27,14 @@ interface ResolvedOfficePlace {
   formattedAddress: string;
   displayName: string;
   attributions: string[];
+}
+
+function toInternationalTel(localPhone: string): string {
+  const digits = localPhone.replace(/\D+/g, '');
+  if (digits.startsWith('0') && digits.length >= 10) {
+    return `+234${digits.slice(1)}`;
+  }
+  return `+${digits}`;
 }
 
 function OfficeMapViewportController({
@@ -55,6 +71,8 @@ function OfficeMapViewportController({
   return null;
 }
 
+const HAS_MAPS_API_KEY = Boolean((import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '').trim());
+
 export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
   const apiStatus = useApiLoadingStatus();
   const placesLib = useMapsLibrary('places');
@@ -65,6 +83,7 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
   const [infoOpenId, setInfoOpenId] = useState<string | null>(COMPANY_META.offices[0].id);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [isResolving, setIsResolving] = useState<boolean>(false);
+  const [initTimedOut, setInitTimedOut] = useState<boolean>(false);
 
   const markerRefs = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
   const hasFetchedRef = useRef<boolean>(false);
@@ -77,7 +96,17 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
   );
 
   useEffect(() => {
-    if (!placesLib || hasFetchedRef.current) return;
+    if (!HAS_MAPS_API_KEY) return;
+    const timer = window.setTimeout(() => {
+      if (!hasFetchedRef.current) {
+        setInitTimedOut(true);
+      }
+    }, 6500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!HAS_MAPS_API_KEY || !placesLib || hasFetchedRef.current) return;
     hasFetchedRef.current = true;
 
     let cancelled = false;
@@ -123,7 +152,7 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
           }
           if (!cancelled) {
             setLookupError(
-              'Unable to resolve office coordinates from Google Maps right now. Verify API access or quota.'
+              'Unable to resolve office coordinates from Google Maps right now. Use direct map links below.'
             );
           }
           break;
@@ -160,11 +189,16 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
 
   const primaryPlace = resolvedOffices[COMPANY_META.offices[0].id] || resolvedList[0] || null;
   const activeOffice = resolvedOffices[selectedId] || primaryPlace;
+  const activeSpec =
+    COMPANY_META.offices.find((o) => o.id === selectedId) || COMPANY_META.offices[0];
   const infoWindowTarget = infoOpenId ? resolvedOffices[infoOpenId] : null;
   const activeMarkerEl = infoOpenId ? markerRefs.current[infoOpenId] : null;
 
   const hasApiError =
-    apiStatus === APILoadingStatus.AUTH_FAILURE || apiStatus === APILoadingStatus.FAILED;
+    !HAS_MAPS_API_KEY ||
+    initTimedOut ||
+    apiStatus === APILoadingStatus.AUTH_FAILURE ||
+    apiStatus === APILoadingStatus.FAILED;
 
   const allAttributions = Array.from(
     new Set(resolvedList.flatMap((r) => r.attributions))
@@ -219,9 +253,25 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
 
         {/* Direct Headquarters Contact & National Reach Toggle */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-[#F6F8FA] dark:bg-[#080D18] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-            <Phone className="w-3.5 h-3.5 text-[#14367D] dark:text-[#60A5FA]" aria-hidden="true" />
-            <span className="font-mono-tabular">{COMPANY_META.phones.join(' · ')}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <Phone className="w-3.5 h-3.5 text-[#14367D] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-2 font-mono-tabular">
+              {COMPANY_META.phones.map((phone, idx) => (
+                <span key={phone} className="inline-flex items-center gap-2">
+                  <a
+                    href={`tel:${toInternationalTel(phone)}`}
+                    className="hover:text-[#14367D] dark:hover:text-[#60A5FA] transition-colors"
+                  >
+                    {phone}
+                  </a>
+                  {idx < COMPANY_META.phones.length - 1 && (
+                    <span aria-hidden="true" className="text-slate-400">
+                      ·
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
           </div>
           <button
             type="button"
@@ -239,15 +289,31 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
       <div className="lg:col-span-7 flex flex-col">
         <div className="relative h-[440px] lg:h-[520px] w-full overflow-hidden bg-slate-100 dark:bg-[#0D1424]">
           {hasApiError ? (
-            <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
-              <AlertTriangle className="w-8 h-8 text-amber-500" />
-              <h3 className="font-display text-lg font-bold text-slate-950 dark:text-slate-50">
-                Interactive Map Unavailable
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md">
-                Google Maps authentication or quota check failed. Please visit us directly at{' '}
-                {COMPANY_META.headquarters}.
-              </p>
+            <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
+              <Building2 className="w-8 h-8 text-[#14367D] dark:text-[#60A5FA]" aria-hidden="true" />
+              <div className="space-y-2 max-w-md">
+                <p className="font-mono-tabular text-xs font-semibold text-[#14367D] dark:text-[#60A5FA]">
+                  {activeSpec.region} · {activeSpec.badge}
+                </p>
+                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-slate-50">
+                  {activeSpec.city}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {activeSpec.address}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {activeSpec.corridorScope}
+                </p>
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeSpec.searchQuery)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-xs font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors"
+              >
+                <span>Open Hub in Google Maps</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
           ) : !primaryPlace ? (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
@@ -260,6 +326,15 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Headquarters: {COMPANY_META.headquarters}
                   </p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeSpec.searchQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14367D] dark:text-[#60A5FA] underline underline-offset-4"
+                  >
+                    <span>Open {activeSpec.city} in Google Maps</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
                 </>
               ) : (
                 <>
@@ -370,7 +445,7 @@ export function OfficeLocationMap({ isDark }: { isDark: boolean }) {
         {/* Places API attribution notice if returned */}
         {allAttributions.length > 0 && (
           <p className="px-4 py-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-            Map data & place verification: {allAttributions.join(', ')}
+            Map data &amp; place verification: {allAttributions.join(', ')}
           </p>
         )}
       </div>

@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Download,
   Pause,
   Play,
   ShieldCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { routeToHref } from '../data/seoRoutes';
 import {
   CAPABILITIES,
   COMPANY_META,
@@ -35,6 +37,7 @@ interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
   onSelectProject: (project: ProjectItem) => void;
   onSelectInsight: (article: InsightArticle) => void;
+  onOpenBrochure: () => void;
 }
 
 export function HomePage({
@@ -43,12 +46,14 @@ export function HomePage({
   onNavigate,
   onSelectProject,
   onSelectInsight,
+  onOpenBrochure,
 }: HomePageProps) {
-  const [activeChapter, setActiveChapter] = useState(0);
-  const [slideIdx, setSlideIdx] = useState(0);
+  const [heroCursor, setHeroCursor] = useState({ chapter: 0, slide: 0 });
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeCapabilityIdx, setActiveCapabilityIdx] = useState(0);
 
+  const activeChapter = heroCursor.chapter;
+  const slideIdx = heroCursor.slide;
   const chapter = HERO_CHAPTERS[activeChapter] || HERO_CHAPTERS[0];
   const slides = chapter.reelImages;
   const activeSlide = slides[slideIdx % slides.length] || slides[0];
@@ -56,41 +61,55 @@ export function HomePage({
   useEffect(() => {
     if (!isPlaying) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prevSlide) => {
-        const nextSlide = prevSlide + 1;
-        if (nextSlide >= slides.length) {
-          setActiveChapter((prevChap) => (prevChap + 1) % HERO_CHAPTERS.length);
-          return 0;
+      setHeroCursor((prev) => {
+        const chapterSlides = HERO_CHAPTERS[prev.chapter]?.reelImages || [];
+        const nextSlide = prev.slide + 1;
+        if (nextSlide >= chapterSlides.length) {
+          return {
+            chapter: (prev.chapter + 1) % HERO_CHAPTERS.length,
+            slide: 0,
+          };
         }
-        return nextSlide;
+        return { ...prev, slide: nextSlide };
       });
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [isPlaying, slides.length]);
+  }, [isPlaying]);
 
   const handleSelectChapter = (idx: number) => {
-    setActiveChapter(idx);
-    setSlideIdx(0);
+    setHeroCursor({ chapter: idx, slide: 0 });
   };
 
   const handlePrevSlide = () => {
-    if (slideIdx > 0) {
-      setSlideIdx(slideIdx - 1);
-    } else {
-      const prevChap = (activeChapter - 1 + HERO_CHAPTERS.length) % HERO_CHAPTERS.length;
-      setActiveChapter(prevChap);
-      setSlideIdx(HERO_CHAPTERS[prevChap].reelImages.length - 1);
-    }
+    setHeroCursor((prev) => {
+      if (prev.slide > 0) {
+        return { ...prev, slide: prev.slide - 1 };
+      }
+      const prevChap = (prev.chapter - 1 + HERO_CHAPTERS.length) % HERO_CHAPTERS.length;
+      return {
+        chapter: prevChap,
+        slide: HERO_CHAPTERS[prevChap].reelImages.length - 1,
+      };
+    });
   };
 
   const handleNextSlide = () => {
-    if (slideIdx + 1 < slides.length) {
-      setSlideIdx(slideIdx + 1);
-    } else {
-      const nextChap = (activeChapter + 1) % HERO_CHAPTERS.length;
-      setActiveChapter(nextChap);
-      setSlideIdx(0);
-    }
+    setHeroCursor((prev) => {
+      const currentSlides = HERO_CHAPTERS[prev.chapter]?.reelImages || [];
+      if (prev.slide + 1 < currentSlides.length) {
+        return { ...prev, slide: prev.slide + 1 };
+      }
+      return {
+        chapter: (prev.chapter + 1) % HERO_CHAPTERS.length,
+        slide: 0,
+      };
+    });
+  };
+
+  const handleRouteAnchor = (e: MouseEvent<HTMLAnchorElement>, route: PageRoute) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(route);
   };
 
   const activeCapability = CAPABILITIES[activeCapabilityIdx];
@@ -135,23 +154,23 @@ export function HomePage({
                     {chapter.summary}
                   </p>
                   <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-6">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(chapter.targetRoute)}
+                    <a
+                      href={routeToHref(chapter.targetRoute)}
+                      onClick={(e) => handleRouteAnchor(e, chapter.targetRoute)}
                       className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-sm bg-white text-slate-950 hover:bg-slate-100 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
                     >
                       <span>{chapter.ctaLabel}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </a>
 
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('contact')}
+                    <a
+                      href={routeToHref('contact')}
+                      onClick={(e) => handleRouteAnchor(e, 'contact')}
                       className="inline-flex items-center gap-2 min-h-[48px] px-2 text-sm font-medium text-slate-100 hover:text-white underline underline-offset-4 decoration-white/40 hover:decoration-white whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer"
                     >
                       <span>Initiate a Tender Inquiry</span>
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </a>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -295,14 +314,14 @@ export function HomePage({
                 Four integrated technical practices built for complex delivery.
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('capabilities')}
+            <a
+              href={routeToHref('capabilities')}
+              onClick={(e) => handleRouteAnchor(e, 'capabilities')}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Full Technical Scope</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -478,14 +497,24 @@ export function HomePage({
                 Delivered for institutional commands, port logistics terminals, and civic authorities.
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('projects')}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>All {PROJECTS.length} Commissions</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={onOpenBrochure}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-[#14367D] dark:hover:border-[#60A5FA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#14367D] dark:text-[#60A5FA]" aria-hidden="true" />
+                <span>Portfolio Brochure (PDF)</span>
+              </button>
+              <a
+                href={routeToHref('projects')}
+                onClick={(e) => handleRouteAnchor(e, 'projects')}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>All {PROJECTS.length} Commissions</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           {/* Lead Flagship Split Plate */}
@@ -600,7 +629,7 @@ export function HomePage({
       {/* 6. Interactive Site-to-Handover Visual Transformation Showcase */}
       <TransformationShowcase />
 
-      {/* 6. Deep Architectural Cobalt Accountability, Safety & QA Band */}
+      {/* 7. Deep Architectural Cobalt Accountability, Safety & QA Band */}
       <section className="py-24 lg:py-32 bg-[#091836] dark:bg-[#060E20] text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
@@ -650,7 +679,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 7. Technical Perspectives Editorial Journal + Ikeja HQ & Regional Map Entry */}
+      {/* 8. Technical Perspectives Editorial Journal + Ikeja HQ & Regional Map Entry */}
       <section className="py-24 lg:py-32 bg-white dark:bg-[#050810]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
           {/* Technical Perspectives Editorial Rows */}
@@ -662,14 +691,14 @@ export function HomePage({
               <h2 className="font-display text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50 text-balance">
                 Technical briefs on structural engineering, steel portals, and EPC delivery.
               </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('insights')}
+              <a
+                href={routeToHref('insights')}
+                onClick={(e) => handleRouteAnchor(e, 'insights')}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 cursor-pointer"
               >
                 <span>All Technical Briefs</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </a>
             </div>
 
             <div className="lg:col-span-8 border-t border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
@@ -740,29 +769,29 @@ export function HomePage({
                 Visit our Lagos corporate headquarters at {COMPANY_META.headquarters} ({COMPANY_META.rcNumber}) or inspect our regional corridor hubs via the interactive office map.
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('firm')}
+                <a
+                  href={routeToHref('firm')}
+                  onClick={(e) => handleRouteAnchor(e, 'firm')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-xs sm:text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors cursor-pointer"
                 >
-                  <span>Firm & Interactive Office Map</span>
+                  <span>Firm &amp; Interactive Office Map</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
+                </a>
+                <a
+                  href={routeToHref('contact')}
+                  onClick={(e) => handleRouteAnchor(e, 'contact')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-sm border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-slate-950 dark:hover:border-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
                   <span>Initiate a Tender Inquiry</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('careers')}
+                </a>
+                <a
+                  href={routeToHref('careers')}
+                  onClick={(e) => handleRouteAnchor(e, 'careers')}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Careers &amp; Internships</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           </div>

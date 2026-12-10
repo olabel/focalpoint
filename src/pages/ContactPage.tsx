@@ -1,12 +1,12 @@
 import { FormEvent, useState } from 'react';
-import { Check, CheckCircle2, Copy, Mail } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
 import { COMPANY_META } from '../data/siteData';
 import {
   buildProjectInquiryEmail,
   copyTextToClipboard,
-  dispatchMailtoLink,
-  INQUIRY_RECIPIENT_EMAIL,
   PreparedInquiryEmail,
+  PUBLIC_CONTACT_EMAIL,
+  submitProjectInquiry,
 } from '../utils/inquiryMailer';
 
 const DISCIPLINE_OPTIONS = [
@@ -23,13 +23,16 @@ export function ContactPage() {
   const [discipline, setDiscipline] = useState(DISCIPLINE_OPTIONS[0]);
   const [brief, setBrief] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitWarning, setSubmitWarning] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [preparedEmail, setPreparedEmail] = useState<PreparedInquiryEmail | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   const validate = () => {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = 'Please enter your full name.';
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       next.email = 'Please provide a valid corporate email address.';
     }
     if (!brief.trim() || brief.trim().length < 15) {
@@ -39,9 +42,13 @@ export function ContactPage() {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitWarning(null);
+
     const prepared = buildProjectInquiryEmail({
       name,
       organization,
@@ -49,9 +56,28 @@ export function ContactPage() {
       discipline,
       brief,
     });
+
+    const result = await submitProjectInquiry({
+      name,
+      organization,
+      email,
+      discipline,
+      brief,
+    });
+
+    setIsSubmitting(false);
     setPreparedEmail(prepared);
     setCopiedSummary(false);
-    dispatchMailtoLink(prepared.mailtoHref);
+
+    if (result.ok && result.referenceId) {
+      setReferenceId(result.referenceId);
+    } else {
+      setReferenceId(null);
+      setSubmitWarning(
+        result.error ||
+          'Direct server dispatch was unavailable. Copy your summary or open your email app below.'
+      );
+    }
   };
 
   const handleCopySummary = async () => {
@@ -70,6 +96,9 @@ export function ContactPage() {
     setDiscipline(DISCIPLINE_OPTIONS[0]);
     setBrief('');
     setErrors({});
+    setIsSubmitting(false);
+    setSubmitWarning(null);
+    setReferenceId(null);
     setPreparedEmail(null);
     setCopiedSummary(false);
   };
@@ -82,7 +111,7 @@ export function ContactPage() {
           <div className="lg:col-span-5 space-y-10">
             <div className="space-y-4">
               <p className="text-xs font-medium text-[#14367D] dark:text-[#60A5FA]">
-                Project Inquiries & Tenders
+                Project Inquiries &amp; Tenders
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-slate-950 dark:text-slate-50 text-balance"
@@ -136,23 +165,26 @@ export function ContactPage() {
             <div className="p-6 sm:p-10 bg-[#F6F8FA] dark:bg-[#080D18] border border-slate-200 dark:border-slate-800">
               {preparedEmail ? (
                 <div className="py-8 space-y-6">
-                  <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
-                    <span className="text-sm font-semibold">Email Brief Prepared for {INQUIRY_RECIPIENT_EMAIL}</span>
-                  </div>
+                  {referenceId ? (
+                    <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                      <span className="text-sm font-semibold">
+                        Inquiry Logged · Reference {referenceId}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                      Action Required — Use Email or Copy Below
+                    </div>
+                  )}
+
                   <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-slate-50">
                     Thank you, {name}.
                   </h2>
                   <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 max-w-lg">
-                    Your inquiry regarding{' '}
-                    <span className="font-medium text-slate-950 dark:text-slate-100">
-                      {discipline}
-                    </span>{' '}
-                    has been addressed to{' '}
-                    <span className="font-semibold text-slate-950 dark:text-slate-100">
-                      {INQUIRY_RECIPIENT_EMAIL}
-                    </span>
-                    . Your email client should open automatically with all project details pre-filled; if not, launch or copy your brief below.
+                    {submitWarning
+                      ? submitWarning
+                      : `Your tender brief regarding ${discipline} has been routed securely to our engineering directors in Ikeja. You may also retain a copy of your brief or send follow-up tender files via email below.`}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -161,7 +193,7 @@ export function ContactPage() {
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors"
                     >
                       <Mail className="w-4 h-4" aria-hidden="true" />
-                      <span>Send to {INQUIRY_RECIPIENT_EMAIL}</span>
+                      <span>Email {PUBLIC_CONTACT_EMAIL}</span>
                     </a>
                     <button
                       type="button"
@@ -170,7 +202,10 @@ export function ContactPage() {
                     >
                       {copiedSummary ? (
                         <>
-                          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          <Check
+                            className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
                           <span>Brief Copied</span>
                         </>
                       ) : (
@@ -202,6 +237,7 @@ export function ContactPage() {
                       <input
                         id="contact-name"
                         type="text"
+                        autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Engr. Chidi Nwosu"
@@ -222,6 +258,7 @@ export function ContactPage() {
                       <input
                         id="contact-org"
                         type="text"
+                        autoComplete="organization"
                         value={organization}
                         onChange={(e) => setOrganization(e.target.value)}
                         placeholder="Five Star Logistics Ltd"
@@ -241,6 +278,7 @@ export function ContactPage() {
                       <input
                         id="contact-email"
                         type="email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@organization.com"
@@ -278,7 +316,7 @@ export function ContactPage() {
                       htmlFor="contact-brief"
                       className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                     >
-                      Project Scope & Timeline
+                      Project Scope &amp; Timeline
                     </label>
                     <textarea
                       id="contact-brief"
@@ -295,9 +333,11 @@ export function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    Submit Project Brief
+                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{isSubmitting ? 'Submitting Brief...' : 'Submit Project Brief'}</span>
                   </button>
                 </form>
               )}

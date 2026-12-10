@@ -122,8 +122,8 @@ export interface InsightArticle {
   authorRole: string;
   coverImage: string;
   imageCaption: string;
-  detailImage: string;
-  detailCaption: string;
+  detailImage?: string;
+  detailCaption?: string;
   specs: {
     value: string;
     label: string;
@@ -210,9 +210,9 @@ export const COMPANY_META = {
   tagline: 'Possibilities beyond expectation',
   positioningStatement:
     'We envision future possibilities and bring them to life through technical know-how and innovation.',
-  email: 'kamalbello1@gmail.com',
-  careersEmail: 'kamalbello1@gmail.com',
-  ethicsEmail: 'kamalbello1@gmail.com',
+  email: 'enquiries@focalpointprojectsltd.com',
+  careersEmail: 'enquiries@focalpointprojectsltd.com',
+  ethicsEmail: 'enquiries@focalpointprojectsltd.com',
   phones: ['08061175661', '08070975290', '08039346862'],
   primaryPhone: '08061175661',
   headquarters: '11a Lateef Jakande Way, Agidingbi, Ikeja, Lagos',
@@ -565,7 +565,7 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       'Full competition sports facility delivery comprising a synthetic football pitch, eight-lane running track, high-mast lighting, and long-span steel grandstand canopy.',
     challenge:
-      'Hoisting curved cantilevered steel roof trusses over tiered spectator seating while achieving millimeter-accurate sub-base drainage grades across the track.',
+      'Hoisting curved cantilevered steel roof trusses over tiered spectator seating while achieving millimetre-accurate sub-base drainage grades across the track.',
     solution:
       'Pre-fabricated roof trusses were lifted into position via mobile cranes under certified rigging plans, paired with laser-leveled track sub-base layers and synthetic surfacing.',
     metrics: [
@@ -846,8 +846,6 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Civil & Structural Directorate',
     coverImage: '/src/assets/images/insight_deep_piling_structural_1796851429235.jpg',
     imageCaption: 'Coastal bored-pile rotary drilling rig and hollow clay-pot ribbed deck reinforcement',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '-28%', label: 'Suspended Slab Dead Load' },
       { value: 'C30/37', label: 'Target Structural Concrete Grade' },
@@ -874,15 +872,13 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Steel Structures Group',
     coverImage: '/src/assets/images/insight_clearspan_steel_portal_1796851429581.jpg',
     imageCaption: 'Clear-span industrial universal beam portal canopy with galvanized purlins and wind bracing',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '24.30 m', label: 'Unobstructed Clear Portal Width' },
       { value: '10.00 m', label: 'Apex Vehicle Clearance' },
       { value: '20 Trucks', label: 'Covered Terminal Capacity' },
     ],
     excerpt:
-      'Balancing 10.0-meter vertical clearance, lateral wind bracing, and rapid crane erection inside live freight hubs such as Five Star Logistics.',
+      'Balancing 10.0-metre vertical clearance, lateral wind bracing, and rapid crane erection inside live freight hubs such as Five Star Logistics.',
     keyTakeaway:
       'Workshop-fabricated universal beam portals allow commercial truck lanes to keep moving while steel erection proceeds rapidly overhead.',
     body: [
@@ -901,15 +897,13 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Sports & Heavy Steel Directorate',
     coverImage: '/src/assets/images/insight_stadium_truss_rigging_1796851429710.jpg',
     imageCaption: 'Cantilevered steel grandstand roof truss erected beside an eight-lane competition running track',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '8 Lanes', label: 'Competition Running Track' },
       { value: 'Zero', label: 'Surface Ponding Tolerance' },
       { value: '100%', label: 'Certified Rigging Lift Plans' },
     ],
     excerpt:
-      'Synchronizing long-span cantilevered roof truss crane lifts over tiered seating with millimeter-graded permeable track and synthetic pitch sub-bases.',
+      'Synchronizing long-span cantilevered roof truss crane lifts over tiered seating with millimetre-graded permeable track and synthetic pitch sub-bases.',
     keyTakeaway:
       'Separating cantilevered roof truss erection schedules from permeable sub-base track laser grading eliminates heavy crane point loads over finished drainage strata.',
     body: [
@@ -928,8 +922,6 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Roads & Drainage Advisory',
     coverImage: '/src/assets/images/insight_rigid_concrete_roadway_1796851430298.jpg',
     imageCaption: 'Rigid reinforced concrete roadway corridor with monolithic kerbs, storm drains, and water tower',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '50+ yr', label: 'Design Corridor Lifespan' },
       { value: '100%', label: 'Pre-Cast & Monolithic Kerbs' },
@@ -955,8 +947,6 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Turnkey Delivery Group',
     coverImage: '/src/assets/images/insight_executive_command_fitout_1796851430320.jpg',
     imageCaption: 'Turnkey executive command interior featuring chevron hardwood acoustics and recessed LED ceiling coffer',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '360°', label: 'Acoustic Timber Wall System' },
       { value: 'Dual-Tier', label: 'Concealed LED Coffer Drivers' },
@@ -981,8 +971,6 @@ export const INSIGHTS: InsightArticle[] = [
     authorRole: 'Health, Safety & Environment',
     coverImage: '/src/assets/images/insight_safety_governance_site_1796851431063.jpg',
     imageCaption: 'Site engineering and HSE leadership conducting daily safety permit and optical level checks in full PPE',
-    detailImage: '',
-    detailCaption: '',
     specs: [
       { value: '0 LTI', label: 'Lost-Time Incident Track Record' },
       { value: 'ISO 45001', label: 'Field Audit Framework' },
@@ -1100,7 +1088,7 @@ export const PRIVACY_SECTIONS: PrivacyPolicySection[] = [
     title: 'Your Data Protection Rights',
     paragraphs: [
       'Under the Nigeria Data Protection Act, you have the right to request access to personal data we hold about you, request correction of inaccurate records, request erasure where data is no longer required, or withdraw consent for ongoing correspondence.',
-      'To exercise any privacy or ethics governance right, contact our Data Protection & Compliance Desk at kamalbello1@gmail.com or write to 11a Lateef Jakande Way, Agidingbi, Ikeja, Lagos.',
+      'To exercise any privacy or ethics governance right, contact our Data Protection & Compliance Desk at enquiries@focalpointprojectsltd.com or write to 11a Lateef Jakande Way, Agidingbi, Ikeja, Lagos.',
     ],
   },
 ];
@@ -1138,108 +1126,66 @@ export const CAREER_SAFETY_CULTURE: CareerSafetyStandard[] = [
 
 export const CAREER_VACANCIES: CareerVacancy[] = [
   {
-    id: 'senior-structural-engineer',
+    id: 'civil-structural-site-engineer',
     code: 'ENG-STR-01',
-    title: 'Senior Structural & Foundation Engineer',
+    title: 'Civil & Structural Site Engineer',
     discipline: 'Structural & Civil',
-    location: 'Agidingbi, Ikeja HQ & Victoria Island',
+    location: 'Agidingbi, Ikeja HQ & Active Lagos/Ogun Sites',
     type: 'Full-Time',
-    experience: '7+ Years',
-    qualification: 'B.Eng Civil · COREN Registered · MNSE',
+    experience: '4+ Years',
+    qualification: 'B.Eng Civil · COREN Registered or NSE Corporate Track',
     summary:
-      'Lead structural analysis, deep bored-pile foundation design checks, hollow-ribbed slab schedules, and field bar-bending inspections across multi-storey builds.',
+      'Lead optical level setting-out, deep bored-pile cage checks, hollow clay-pot slab inspections, and rigid roadbed grading across institutional builds.',
     responsibilities: [
-      'Review structural drawings, pile cap schedules, and wind-load stability models under BS / Eurocode standards.',
-      'Verify circular spiral pile reinforcement cages, concrete slump tests, and 7/28-day cube crushing logs on site.',
-      'Chair weekly technical coordination with resident engineers and institutional client representatives.',
+      'Inspect bar-bending schedules, spiral pile cages, concrete slump logs, and 7/28-day cube test records on site.',
+      'Direct earthworks formation, cast concrete kerb alignment, and stormwater invert falls with total station precision.',
+      'Coordinate weekly site QA walkthroughs with resident engineers and institutional client representatives.',
     ],
     requirements: [
-      'Active COREN registration and Corporate Membership of the Nigerian Society of Engineers (MNSE).',
-      'Demonstrated site experience in Lagos coastal piling, retaining structures, and multi-storey RC cores.',
+      'Recognized Civil Engineering degree with COREN registration or active NSE corporate progression.',
+      'Hands-on total station / optical level setting-out proficiency across building cores and roadworks.',
     ],
   },
   {
-    id: 'steel-structures-rigging-engineer',
+    id: 'steel-structures-erection-engineer',
     code: 'ENG-STL-02',
     title: 'Structural Steel & Erection Engineer',
     discipline: 'Industrial Steel',
     location: 'Lagos & Ogun Industrial Corridor',
     type: 'Full-Time',
-    experience: '5+ Years',
+    experience: '4+ Years',
     qualification: 'B.Eng Civil / Mechanical · COREN or NSE',
     summary:
-      'Oversee workshop fabrication QA, bolted connection detailing, composite floor decking, and mobile-crane erection of clear-span logistics sheds and stadium trusses.',
+      'Supervise workshop fabrication QA, bolted connection detailing, composite metal decking, and mobile-crane erection of clear-span portal canopies.',
     responsibilities: [
-      'Prepare shop-drawing approvals, universal beam erection sequences, and engineered crane lift plans.',
-      'Inspect weld NDT certifications, torque wrench calibrations, and protective corrosion coating thickness.',
-      'Coordinate zero-disruption portal erection inside active logistics terminals and commercial yards.',
+      'Approve universal beam shop drawings, splice sequences, and engineered crane lift plans.',
+      'Inspect weld NDT certifications, torque wrench calibrations, and corrosion coating film thickness.',
+      'Coordinate zero-disruption portal erection inside active freight yards and stadium complexes.',
     ],
     requirements: [
-      'Track record delivering clear-span industrial sheds (>20 m span) or stadium roof truss installations.',
-      'Strong command of Tekla / AutoCAD structural fabrication workflows and heavy rigging HSE rules.',
+      'Field track record erecting wide-span steel portals or cantilevered roof truss systems safely.',
+      'Working command of AutoCAD / Tekla fabrication detailing and LOLER heavy rigging protocols.',
     ],
   },
   {
-    id: 'civil-roads-site-engineer',
-    code: 'ENG-CIV-03',
-    title: 'Civil Infrastructure & Earthworks Site Engineer',
-    discipline: 'Structural & Civil',
-    location: 'Lagos, Ogun & Abuja',
-    type: 'Full-Time',
-    experience: '4+ Years',
-    qualification: 'B.Eng / HND Civil Engineering',
-    summary:
-      'Direct heavy bulldozer/grader roadbed formation, optical survey level setting-out, monolithic storm drains, rigid concrete roads, and HDPE water utility trenching.',
-    responsibilities: [
-      'Manage daily earthworks plant productivity, compaction density/CBR testing, and drainage invert falls.',
-      'Control rigid concrete bay pouring joints, expansion fillers, and pre-cast kerb alignment.',
-      'Supervise pressure testing on trenched HDPE potable water networks prior to backfilling.',
-    ],
-    requirements: [
-      'Hands-on total station and optical level proficiency with field setting-out responsibility.',
-      'Experience managing concurrent earthworks, drainage, and estate utility trades safely.',
-    ],
-  },
-  {
-    id: 'hse-qa-lead-officer',
-    code: 'HSE-QA-04',
-    title: 'HSE & Quality Assurance Lead Officer',
+    id: 'hse-qa-officer',
+    code: 'HSE-QA-03',
+    title: 'HSE & Quality Assurance Officer',
     discipline: 'HSE & Quality',
     location: 'Lagos HQ (Multi-Site Coverage)',
     type: 'Full-Time',
-    experience: '5+ Years',
+    experience: '3+ Years',
     qualification: 'NEBOSH IGC / ISO 45001 Lead Auditor',
     summary:
-      'Steward Focal Point’s zero-LTI site safety record, gate PPE enforcement, lifting permit audits, excavation shoring checks, and laboratory material QA logs.',
+      'Steward Focal Point’s zero-LTI site safety mandate, perimeter PPE enforcement, lift permit checks, excavation shoring inspections, and laboratory QA logs.',
     responsibilities: [
-      'Conduct unannounced field HSE inspections covering scaffold tags, crane exclusion zones, and trench safety.',
-      'Run daily toolbox talks, incident root-cause learning reviews, and emergency evacuation drills.',
-      'Verify supplier mill certificates, aggregate gradings, and cube test chain-of-custody records.',
+      'Run daily 07:30 toolbox briefings, crane exclusion barricades, and scaffold inspection tagging.',
+      'Enforce mandatory PPE provisioning at site gates for all engineers, trades, trainees, and visitors.',
+      'Maintain verifiable material batch certificates, slump logs, and corrective-action tracking.',
     ],
     requirements: [
-      'NEBOSH International General Certificate and ISO 45001 auditing credentials in heavy civil construction.',
-      'Firm field presence able to enforce immediate Stop-Work directives objectively.',
-    ],
-  },
-  {
-    id: 'qs-mep-fitout-coordinator',
-    code: 'QS-MEP-05',
-    title: 'Quantity Surveyor & Turnkey Fit-Out Coordinator',
-    discipline: 'MEP & Quantity Surveying',
-    location: 'Agidingbi, Ikeja HQ',
-    type: 'Full-Time',
-    experience: '4+ Years',
-    qualification: 'B.Sc Quantity Surveying · MNIQS',
-    summary:
-      'Administer tender bills of quantities, subcontractor valuations, cost variations, and ceiling-void MEP/joinery schedules across command suites and housing estates.',
-    responsibilities: [
-      'Compile tender BOQs, material reconciliation schedules, and milestone valuation certificates.',
-      'Sequence acoustic hardwood paneling, recessed LED coves, HVAC ducting, and stone finishing trades.',
-      'Support transparent vendor bid comparisons under Focal Point’s Ethics & Integrity Charter.',
-    ],
-    requirements: [
-      'Membership or probationer progress with NIQS and solid procurement audit discipline.',
-      'Experience costing structural steel, multi-storey housing, and executive fit-out packages.',
+      'NEBOSH International General Certificate and practical civil/heavy construction auditing background.',
+      'Objective field authority able to pause unsafe lifts or unshored works immediately.',
     ],
   },
 ];
@@ -1644,7 +1590,7 @@ export const CLIENT_TESTIMONIALS: ExecutiveEndorsement[] = [
   {
     id: 'five-star-logistics-endorsement',
     quote:
-      'Focal Point fabricated and erected the 24.3-meter clear-span Car Park C portal structure inside our active freight yard without halting daily container truck movements. Every column baseplate, torque bolt, and drainage line passed terminal engineering sign-off ahead of schedule.',
+      'Focal Point fabricated and erected the 24.3-metre clear-span Car Park C portal structure inside our active freight yard without halting daily container truck movements. Every column baseplate, torque bolt, and drainage line passed terminal engineering sign-off ahead of schedule.',
     executiveName: 'Engr. Olusegun Adewale',
     role: 'Head of Terminal Infrastructure & Maintenance',
     organization: 'Five Star Logistics Limited',

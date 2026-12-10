@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Download, ShieldCheck } from 'lucide-react';
 import {
   CAPABILITIES,
   COMPANY_META,
@@ -11,9 +11,10 @@ import {
 
 interface CapabilitiesPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenBrochure: () => void;
 }
 
-export function CapabilitiesPage({ onNavigate }: CapabilitiesPageProps) {
+export function CapabilitiesPage({ onNavigate, onOpenBrochure }: CapabilitiesPageProps) {
   const [openFaqId, setOpenFaqId] = useState<string>(ENGINEERING_FAQS[0].id);
 
   return (
@@ -251,14 +252,24 @@ export function CapabilitiesPage({ onNavigate }: CapabilitiesPageProps) {
               Consult directly with our senior engineering directors to review constructability specifications and delivery schedules.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('contact')}
-            className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors cursor-pointer"
-          >
-            <span>Request Technical Consultation</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenBrochure}
+              className="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 rounded-sm border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-950 dark:hover:border-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-[#14367D] dark:text-[#60A5FA]" aria-hidden="true" />
+              <span>Portfolio Brochure (PDF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors cursor-pointer"
+            >
+              <span>Request Technical Consultation</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </section>
     </div>

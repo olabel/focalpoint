@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Download, ShieldCheck } from 'lucide-react';
 import {
   COMPANY_META,
   FIELD_DELIVERY_ARCHIVE,
@@ -14,6 +14,7 @@ import { ComplianceMetricsDashboard } from '../components/ComplianceMetricsDashb
 interface FirmPageProps {
   onNavigate: (route: PageRoute) => void;
   isDark: boolean;
+  onOpenBrochure: () => void;
 }
 
 const PRINCIPLES = [
@@ -37,7 +38,7 @@ const PRINCIPLES = [
   },
 ];
 
-export function FirmPage({ onNavigate, isDark }: FirmPageProps) {
+export function FirmPage({ onNavigate, isDark, onOpenBrochure }: FirmPageProps) {
   return (
     <div className="pt-28 bg-white dark:bg-[#050810]">
       {/* Top Practice Identity Split */}
@@ -247,6 +248,14 @@ export function FirmPage({ onNavigate, isDark }: FirmPageProps) {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={onOpenBrochure}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Portfolio Brochure (PDF)</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('ethics')}

@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InsightReaderModal } from './components/InsightReaderModal';
+import { PortfolioBrochureModal } from './components/PortfolioBrochureModal';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
 import { routeToHref } from './data/seoRoutes';
 import { InsightArticle, PageRoute, ProjectItem } from './data/siteData';
@@ -67,6 +68,7 @@ export default function App() {
   });
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<InsightArticle | null>(null);
+  const [isBrochureOpen, setIsBrochureOpen] = useState(false);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useDocumentSeo(route);
@@ -125,6 +127,7 @@ export default function App() {
   };
 
   const toggleTheme = () => setIsDark((prev) => !prev);
+  const openBrochure = () => setIsBrochureOpen(true);
 
   return (
     <ErrorBoundary>
@@ -134,7 +137,11 @@ export default function App() {
         language="en"
         region="NG"
       >
-        <div className="min-h-screen overflow-x-hidden flex flex-col bg-white dark:bg-[#050810] text-slate-950 dark:text-slate-100 theme-transition">
+        <div
+          className={`min-h-screen overflow-x-hidden flex flex-col bg-white dark:bg-[#050810] text-slate-950 dark:text-slate-100 theme-transition ${
+            isBrochureOpen ? 'print:hidden' : ''
+          }`}
+        >
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-sm focus:bg-[#14367D] focus:text-white focus:text-xs focus:font-semibold"
@@ -183,12 +190,29 @@ export default function App() {
                   onNavigate={handleNavigate}
                   onSelectProject={setSelectedProject}
                   onSelectInsight={setSelectedInsight}
+                  onOpenBrochure={openBrochure}
                 />
               )}
-              {route === 'projects' && <ProjectsPage onSelectProject={setSelectedProject} />}
-              {route === 'capabilities' && <CapabilitiesPage onNavigate={handleNavigate} />}
+              {route === 'projects' && (
+                <ProjectsPage
+                  onSelectProject={setSelectedProject}
+                  onOpenBrochure={openBrochure}
+                />
+              )}
+              {route === 'capabilities' && (
+                <CapabilitiesPage
+                  onNavigate={handleNavigate}
+                  onOpenBrochure={openBrochure}
+                />
+              )}
               {route === 'insights' && <InsightsPage onSelectInsight={setSelectedInsight} />}
-              {route === 'firm' && <FirmPage onNavigate={handleNavigate} isDark={isDark} />}
+              {route === 'firm' && (
+                <FirmPage
+                  onNavigate={handleNavigate}
+                  isDark={isDark}
+                  onOpenBrochure={openBrochure}
+                />
+              )}
               {route === 'careers' && <CareersPage onNavigate={handleNavigate} />}
               {route === 'contact' && <ContactPage />}
               {route === 'ethics' && <EthicsPage onNavigate={handleNavigate} />}
@@ -197,7 +221,12 @@ export default function App() {
             </motion.main>
           </AnimatePresence>
 
-          <Footer onNavigate={handleNavigate} isDark={isDark} onToggleTheme={toggleTheme} />
+          <Footer
+            onNavigate={handleNavigate}
+            isDark={isDark}
+            onToggleTheme={toggleTheme}
+            onOpenBrochure={openBrochure}
+          />
 
           <AnimatePresence>
             {selectedProject && (
@@ -218,6 +247,12 @@ export default function App() {
             )}
           </AnimatePresence>
         </div>
+
+        <AnimatePresence>
+          {isBrochureOpen && (
+            <PortfolioBrochureModal onClose={() => setIsBrochureOpen(false)} />
+          )}
+        </AnimatePresence>
       </APIProvider>
     </ErrorBoundary>
   );

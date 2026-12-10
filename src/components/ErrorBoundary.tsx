@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { INQUIRY_RECIPIENT_EMAIL } from '../utils/inquiryMailer';
+import { PUBLIC_CONTACT_EMAIL } from '../utils/inquiryMailer';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -34,10 +34,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Reload the page to restore the session, or contact our Ikeja engineering desk directly at{' '}
               <a
-                href={`mailto:${INQUIRY_RECIPIENT_EMAIL}`}
+                href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
                 className="font-semibold text-[#14367D] dark:text-[#60A5FA] underline underline-offset-4"
               >
-                {INQUIRY_RECIPIENT_EMAIL}
+                {PUBLIC_CONTACT_EMAIL}
               </a>
               .
             </p>

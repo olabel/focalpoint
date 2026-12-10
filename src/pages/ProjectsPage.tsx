@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, MapPin, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, Download, MapPin, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { FIELD_DELIVERY_ARCHIVE, PROJECTS, ProjectItem } from '../data/siteData';
 import { TransformationShowcase } from '../components/TransformationShowcase';
 
 interface ProjectsPageProps {
   onSelectProject: (project: ProjectItem) => void;
+  onOpenBrochure: () => void;
 }
 
 const SECTORS = [
@@ -42,7 +43,7 @@ function matchesLocation(projectLocation: string, selectedLocation: LocationFilt
   return true;
 }
 
-export function ProjectsPage({ onSelectProject }: ProjectsPageProps) {
+export function ProjectsPage({ onSelectProject, onOpenBrochure }: ProjectsPageProps) {
   const [activeSector, setActiveSector] = useState<SectorFilter>('All Sectors');
   const [activeLocation, setActiveLocation] = useState<LocationFilter>('All Locations');
   const [activeStatus, setActiveStatus] = useState<StatusFilter>('All Statuses');
@@ -144,19 +145,30 @@ export function ProjectsPage({ onSelectProject }: ProjectsPageProps) {
       {/* Page Editorial Header & Portfolio Archive */}
       <section className="pb-24 border-b border-slate-200 dark:border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-medium text-[#14367D] dark:text-[#60A5FA]">
-              Portfolio &amp; Case Studies
-            </p>
-            <h1
-              className="font-display font-bold tracking-tight text-slate-950 dark:text-slate-50 text-balance"
-              style={{ fontSize: 'clamp(2.25rem, 4vw, 3.5rem)', lineHeight: 1.08 }}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl space-y-4">
+              <p className="text-xs font-medium text-[#14367D] dark:text-[#60A5FA]">
+                Portfolio &amp; Case Studies
+              </p>
+              <h1
+                className="font-display font-bold tracking-tight text-slate-950 dark:text-slate-50 text-balance"
+                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.5rem)', lineHeight: 1.08 }}
+              >
+                Field-proven infrastructure, structural steel, and turnkey EPC commissions.
+              </h1>
+              <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+                Filter completed and active commissions by engineering sector, project location, delivery status, or keyword across athletics stadia, wide-span industrial steel portals, multi-storey institutional estates, rigid concrete roads, and command interiors.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenBrochure}
+              className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-sm border border-[#14367D] dark:border-[#60A5FA] text-[#14367D] dark:text-[#60A5FA] hover:bg-[#14367D] hover:text-white dark:hover:bg-[#2D82C9] dark:hover:text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              Field-proven infrastructure, structural steel, and turnkey EPC commissions.
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              Filter completed and active commissions by engineering sector, project location, delivery status, or keyword across athletics stadia, wide-span industrial steel portals, multi-storey institutional estates, rigid concrete roads, and command interiors.
-            </p>
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>Download Portfolio Brochure (PDF)</span>
+            </button>
           </div>
 
           {/* Multi-Faceted Sector, Location & Search Toolbar */}

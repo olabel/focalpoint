@@ -7,6 +7,7 @@ interface FooterProps {
   onNavigate: (route: PageRoute) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  onOpenBrochure: () => void;
 }
 
 function toInternationalTel(localPhone: string): string {
@@ -17,7 +18,7 @@ function toInternationalTel(localPhone: string): string {
   return `+${digits}`;
 }
 
-export function Footer({ onNavigate, isDark, onToggleTheme }: FooterProps) {
+export function Footer({ onNavigate, isDark, onToggleTheme, onOpenBrochure }: FooterProps) {
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, route: PageRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -138,6 +139,15 @@ export function Footer({ onNavigate, isDark, onToggleTheme }: FooterProps) {
                 >
                   Privacy Policy
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
+                  className="font-medium text-[#14367D] dark:text-[#60A5FA] hover:underline underline-offset-4 transition-colors cursor-pointer text-left"
+                >
+                  Portfolio Brochure (PDF)
+                </button>
               </li>
             </ul>
           </div>

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   HardHat,
+  Loader2,
   Mail,
   ShieldCheck,
 } from 'lucide-react';
@@ -19,9 +20,9 @@ import {
 import {
   buildCareerApplicationEmail,
   copyTextToClipboard,
-  dispatchMailtoLink,
-  INQUIRY_RECIPIENT_EMAIL,
   PreparedInquiryEmail,
+  PUBLIC_CONTACT_EMAIL,
+  submitCareerApplication,
 } from '../utils/inquiryMailer';
 
 interface CareersPageProps {
@@ -30,16 +31,13 @@ interface CareersPageProps {
 
 const DISCIPLINES = [
   'All Roles',
-  'Structural & Civil',
-  'Industrial Steel',
-  'HSE & Quality',
-  'MEP & Quantity Surveying',
+  ...Array.from(new Set(CAREER_VACANCIES.map((role) => role.discipline))),
 ] as const;
 
 const DEFAULT_ROLE_OPTION = `${CAREER_VACANCIES[0].code} · ${CAREER_VACANCIES[0].title}`;
 
 export function CareersPage({ onNavigate }: CareersPageProps) {
-  const [activeDiscipline, setActiveDiscipline] = useState<(typeof DISCIPLINES)[number]>('All Roles');
+  const [activeDiscipline, setActiveDiscipline] = useState<string>('All Roles');
   const [selectedRoleTitle, setSelectedRoleTitle] = useState<string>(DEFAULT_ROLE_OPTION);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -47,6 +45,9 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
   const [credential, setCredential] = useState('');
   const [coverNote, setCoverNote] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitWarning, setSubmitWarning] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const [preparedApplication, setPreparedApplication] = useState<PreparedInquiryEmail | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -66,6 +67,8 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
   const handleSelectForApplication = (roleLabel: string) => {
     setSelectedRoleTitle(roleLabel);
     setPreparedApplication(null);
+    setReferenceId(null);
+    setSubmitWarning(null);
     setCopiedSummary(false);
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -73,22 +76,27 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
   const validate = () => {
     const next: Record<string, string> = {};
     if (!fullName.trim()) next.fullName = 'Please enter your full name.';
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       next.email = 'Please provide a valid email address.';
     }
-    if (!phone.trim() || phone.trim().length < 7) {
-      next.phone = 'Please enter a valid contact phone number.';
+    if (phone.replace(/\D/g, '').length < 10) {
+      next.phone = 'Please enter a valid contact phone number (at least 10 digits).';
     }
     if (!coverNote.trim() || coverNote.trim().length < 20) {
-      next.coverNote = 'Please summarize your site experience, academic level, or core technical competencies (min. 20 characters).';
+      next.coverNote =
+        'Please summarize your site experience, academic level, or core technical competencies (min. 20 characters).';
     }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitWarning(null);
+
     const prepared = buildCareerApplicationEmail({
       roleTitle: selectedRoleTitle,
       fullName,
@@ -97,9 +105,29 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
       credential,
       coverNote,
     });
+
+    const result = await submitCareerApplication({
+      roleTitle: selectedRoleTitle,
+      fullName,
+      email,
+      phone,
+      credential,
+      coverNote,
+    });
+
+    setIsSubmitting(false);
     setPreparedApplication(prepared);
     setCopiedSummary(false);
-    dispatchMailtoLink(prepared.mailtoHref);
+
+    if (result.ok && result.referenceId) {
+      setReferenceId(result.referenceId);
+    } else {
+      setReferenceId(null);
+      setSubmitWarning(
+        result.error ||
+          'Direct server dispatch was unavailable. Copy your summary or open your email app below.'
+      );
+    }
   };
 
   const handleCopySummary = async () => {
@@ -119,6 +147,9 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
     setCredential('');
     setCoverNote('');
     setErrors({});
+    setIsSubmitting(false);
+    setSubmitWarning(null);
+    setReferenceId(null);
     setPreparedApplication(null);
     setCopiedSummary(false);
   };
@@ -142,7 +173,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                   Build durable infrastructure alongside engineers who take safety seriously.
                 </h1>
                 <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  {COMPANY_META.positioningStatement} We recruit site engineers, structural steel specialists, quantity surveyors, HSE officers, and SIWES engineering interns across Lagos, Ogun, and Abuja.
+                  {COMPANY_META.positioningStatement} We recruit site engineers, structural steel specialists, HSE officers, and SIWES engineering interns across Lagos, Ogun, and Abuja.
                 </p>
               </div>
 
@@ -211,7 +242,6 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
             </p>
           </div>
 
-          {/* 4-Column Safety Guarantees */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-y border-white/15 divide-y lg:divide-y-0 lg:divide-x divide-white/15">
             {CAREER_SAFETY_CULTURE.map((pillar) => (
               <div
@@ -232,13 +262,14 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
             ))}
           </div>
 
-          {/* Wide Action Proof Strip */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <figure className="border border-white/15 bg-white/[0.03]">
               <div className="aspect-[16/9] overflow-hidden bg-slate-900">
                 <img
                   src="/assets/aistudio/WhatsApp_Image_2026-12-09_at_11.31.48_AM_cf5ac0a7.jpeg"
                   alt="Steel-fixing crew wearing hi-vis vests, work gloves, and safety helmet assembling spiral pile cages"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -253,6 +284,8 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                 <img
                   src="/assets/aistudio/WhatsApp_Image_2026-12-09_at_11.32.08_AM_5bdf0edb.jpeg"
                   alt="Focal Point branded survey team in white hard hat and reflective vests operating optical level"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -274,7 +307,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                 Open Engineering Positions
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
-                Current vacancies across structural, civil, steel, and QA teams.
+                Current vacancies across civil, structural steel, and HSE teams.
               </h2>
             </div>
             <p className="font-mono-tabular text-xs text-slate-500 dark:text-slate-400">
@@ -282,7 +315,6 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
             </p>
           </div>
 
-          {/* Hairline Filter Tabs */}
           <div
             role="tablist"
             aria-label="Filter vacancies by engineering discipline"
@@ -315,7 +347,6 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
             })}
           </div>
 
-          {/* Architectural Hairline Vacancy List */}
           <div className="divide-y divide-slate-200 dark:divide-slate-800 border-b border-slate-200 dark:border-slate-800">
             {filteredVacancies.map((role) => (
               <article key={role.id} className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -492,23 +523,26 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
             <div className="p-6 sm:p-10 bg-[#F6F8FA] dark:bg-[#080D18] border border-slate-200 dark:border-slate-800">
               {preparedApplication ? (
                 <div className="py-8 space-y-6">
-                  <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
-                    <span className="text-sm font-semibold">Application Prepared for {INQUIRY_RECIPIENT_EMAIL}</span>
-                  </div>
+                  {referenceId ? (
+                    <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                      <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                      <span className="text-sm font-semibold">
+                        Application Logged · Reference {referenceId}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+                      Action Required — Use Email or Copy Below
+                    </div>
+                  )}
+
                   <h3 className="font-display text-2xl font-bold text-slate-950 dark:text-slate-50">
                     Thank you, {fullName}.
                   </h3>
                   <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 max-w-lg">
-                    Your application for{' '}
-                    <span className="font-semibold text-slate-950 dark:text-slate-100">
-                      {selectedRoleTitle}
-                    </span>{' '}
-                    has been addressed to{' '}
-                    <span className="font-semibold text-slate-950 dark:text-slate-100">
-                      {INQUIRY_RECIPIENT_EMAIL}
-                    </span>
-                    . Your email client should open automatically with all credentials pre-filled; if needed, send or copy your application summary below.
+                    {submitWarning
+                      ? submitWarning
+                      : `Your application for ${selectedRoleTitle} has been delivered to our Ikeja practice recruitment desk. Shortlisted candidates are contacted for technical review.`}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -517,7 +551,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors"
                     >
                       <Mail className="w-4 h-4" aria-hidden="true" />
-                      <span>Send to {INQUIRY_RECIPIENT_EMAIL}</span>
+                      <span>Email {PUBLIC_CONTACT_EMAIL}</span>
                     </a>
                     <button
                       type="button"
@@ -526,7 +560,10 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                     >
                       {copiedSummary ? (
                         <>
-                          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          <Check
+                            className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+                            aria-hidden="true"
+                          />
                           <span>Application Copied</span>
                         </>
                       ) : (
@@ -579,6 +616,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                       <input
                         id="career-name"
                         type="text"
+                        autoComplete="name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Engr. Tunde Adebayo"
@@ -599,6 +637,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                       <input
                         id="career-email"
                         type="email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="applicant@domain.com"
@@ -621,6 +660,7 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
                       <input
                         id="career-phone"
                         type="tel"
+                        autoComplete="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="080X XXX XXXX"
@@ -671,9 +711,11 @@ export function CareersPage({ onNavigate }: CareersPageProps) {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm bg-[#14367D] dark:bg-[#2D82C9] text-white text-sm font-semibold hover:bg-[#0F2A63] dark:hover:bg-[#3B8FD6] disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    Submit Application
+                    {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{isSubmitting ? 'Submitting Application...' : 'Submit Application'}</span>
                   </button>
                 </form>
               )}
